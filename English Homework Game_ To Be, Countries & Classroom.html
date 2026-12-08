@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>English Homework Game: To Be, Countries & Classroom</title>
+<meta name="claude:search" content="An interactive English homework game for beginners (A0/A1). Students practise the verb to be (am/is/are) with I, you, he, she, it, plus countries, nationalities and classroom language. Five levels with matching, multiple choice, sentence building and writing, with hints and answers. Like a quiz or worksheet game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;700&display=swap">
+<style>
+:root{--bg:#fffaf0;--card:#fdeccd;--chip:#fff;--ink:#1c1b1f;--pink:#a8006a;--blue:#1f5fbf;--ok:#2e9e4f;--okbg:#d8f3df;--bad:#d33a3a;--badbg:#fbdcdc;--line:#e8d3a8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1b1720;--card:#33283a;--chip:#2a2230;--ink:#f3eef6;--pink:#ff7ac6;--blue:#8db6ff;--ok:#6fe08f;--okbg:#1f3a2a;--bad:#ff8080;--badbg:#44222a;--line:#4a3b55}}
+:root[data-theme="dark"]{--bg:#1b1720;--card:#33283a;--chip:#2a2230;--ink:#f3eef6;--pink:#ff7ac6;--blue:#8db6ff;--ok:#6fe08f;--okbg:#1f3a2a;--bad:#ff8080;--badbg:#44222a;--line:#4a3b55}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.4 "Fira Sans",system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:16px}
+h1{color:var(--pink);margin:.2em 0;font-size:1.7rem}h2{color:var(--pink);margin:.2em 0}
+button{font:inherit;color:var(--ink);cursor:pointer;border:2px solid var(--line);background:var(--chip);border-radius:14px;padding:10px 16px;transition:transform .1s}
+button:hover:not(:disabled){transform:translateY(-1px)}button:disabled{cursor:default}
+.card{background:var(--card);border-radius:20px;padding:18px;margin:12px 0}
+.prim{background:var(--pink);color:#fff;border-color:var(--pink);font-weight:700}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .prim{color:#1b1720}}
+.stage{display:flex;gap:12px;align-items:center;width:100%;text-align:left;margin:8px 0;padding:14px}
+.stage b{display:block}.stage small{opacity:.75}.stage .e{font-size:2rem}
+.bar{height:10px;background:var(--line);border-radius:9px;overflow:hidden;margin:8px 0}.bar i{display:block;height:100%;background:var(--pink);transition:width .3s}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.q{font-size:1.4rem;font-weight:500;margin:10px 0}
+.opts{display:flex;flex-wrap:wrap;gap:10px}.opts button{flex:1 1 120px;font-size:1.1rem}
+.ok{background:var(--okbg)!important;border-color:var(--ok)!important}.no{background:var(--badbg)!important;border-color:var(--bad)!important}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.fb{margin-top:12px;min-height:1.4em;font-weight:500}
+.fb.g{color:var(--ok)}.fb.r{color:var(--bad)}.fb.h{color:var(--blue)}
+.zone{min-height:56px;border:2px dashed var(--line);border-radius:14px;padding:8px;display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.zone button{padding:8px 12px}
+input[type=text]{font:inherit;width:100%;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--chip);color:var(--ink)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:10px}.cols button{display:block;width:100%;margin-bottom:8px;text-align:left}
+.sel{border-color:var(--blue)!important;background:var(--card)!important}
+.shake{animation:sh .3s}@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+details{margin-top:8px}summary{cursor:pointer;color:var(--blue);font-weight:700}
+table{border-collapse:collapse;margin-top:6px}td{padding:2px 10px 2px 0}
+.big{font-size:3rem;text-align:center}
+.ua{display:block;font-size:.78em;font-weight:400;opacity:.75}
+.ins{font-size:.95rem;color:var(--blue);font-weight:700;margin-bottom:6px}
+.tr{display:none;font-size:.85em;color:var(--blue);margin-top:4px;font-weight:400}.card.show .tr{display:block}
+.w{border-bottom:2px dashed var(--pink);cursor:help}
+#tip{display:none;position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));background:var(--pink);color:#fff;padding:10px 18px;border-radius:14px;z-index:9;font-size:1.1rem;box-shadow:0 4px 14px #0004}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<script>
+const ST=[
+{n:"Countries & nationalities",e:"🌍",d:"Match the country with the nationality",tip:"<b>She is from France. She is French.</b><br>Many nationalities end in <b>-ish, -an, -ese</b> or are special (Swiss, French).",
+q:[
+{t:'m',p:[["The UK","British","🇬🇧"],["England","English","🏰"],["Turkey","Turkish","🇹🇷"],["France","French","🇫🇷"],["China","Chinese","🇨🇳"],["Switzerland","Swiss","🇨🇭"],["Brazil","Brazilian","🇧🇷"]]},
+{t:'m',p:[["Germany","German","🇩🇪"],["Ukraine","Ukrainian","🇺🇦"],["Italy","Italian","🇮🇹"],["Spain","Spanish","🇪🇸"],["The USA","American","🇺🇸"],["Japan","Japanese","🇯🇵"],["Poland","Polish","🇵🇱"]]}]},
+{n:"am / is / are",e:"✅",d:"Choose the correct verb",tip:"<table><tr><td>I</td><td><b>am</b></td></tr><tr><td>You</td><td><b>are</b></td></tr><tr><td>He / She / It</td><td><b>is</b></td></tr></table>",
+q:[
+{t:'c',q:'I ___ Ukrainian.',o:['am','is','are'],a:'am',h:'With “I” we use “am”.'},
+{t:'c',q:'She ___ from Japan.',o:['am','is','are'],a:'is',h:'She = one girl or woman. Use “is”.'},
+{t:'c',q:'You ___ a student.',o:['am','is','are'],a:'are',h:'With “you” we always use “are”.'},
+{t:'c',q:'He ___ British.',o:['am','is','are'],a:'is',h:'He = one boy or man. Use “is”.'},
+{t:'c',q:'It ___ a laptop.',o:['am','is','are'],a:'is',h:'It = a thing. Use “is”.'},
+{t:'c',q:'I ___ not from Spain.',o:['am','is','are'],a:'am',h:'Negative: I am not. Still “am”!'},
+{t:'c',q:'___ you from Italy?',o:['Am','Is','Are'],a:'Are',h:'Question: put the verb first. You are → Are you?'},
+{t:'c',q:'___ he Polish?',o:['Am','Is','Are'],a:'Is',h:'He is → Is he?'},
+{t:'c',q:'She ___ not Chinese.',o:['am','is','are'],a:'is',h:'She → is. Then add “not”.'},
+{t:'c',q:'It ___ not a dictionary.',o:['am','is','are'],a:'is',h:'It → is. Then add “not”.'}]},
+{n:"Build the sentence",e:"🧩",d:"Tap the words in the right order",tip:"<b>+</b> She is Swiss.<br><b>−</b> She is <b>not</b> Swiss.<br><b>?</b> <b>Is</b> she Swiss?",
+q:[
+{t:'o',s:'She is from France.',k:'+ Positive',h:'Start with the person: She…'},
+{t:'o',s:'He is not Turkish.',k:'− Negative',h:'“not” goes after “is”.'},
+{t:'o',s:'Are you American?',k:'? Question',h:'A question starts with the verb. Capital letter first!'},
+{t:'o',s:'I am not Swiss.',k:'− Negative',h:'I → am. “not” goes after “am”.'},
+{t:'o',s:'Is it a notebook?',k:'? Question',h:'Start with “Is”.'},
+{t:'o',s:'You are Brazilian.',k:'+ Positive',h:'You → are.'},
+{t:'o',s:'Is she German?',k:'? Question',h:'She is → Is she?'},
+{t:'o',s:'It is not a whiteboard.',k:'− Negative',h:'Start with “It”. Put “not” after “is”.'}]},
+{n:"Write it",e:"✏️",d:"Type the answer",tip:"Make it negative: add <b>not</b> after am/is/are.<br>Make a question: put am/is/are <b>first</b>.<br>You can write <b>isn’t / aren’t</b> too.",
+q:[
+{t:'y',q:'Make it negative: <b>She is Polish.</b>',a:['she is not polish'],s:'She is not Polish.',h:'She is ___ Polish. Add “not”.'},
+{t:'y',q:'Make it negative: <b>I am Japanese.</b>',a:['i am not japanese'],s:'I am not Japanese.',h:'I am ___ Japanese. Add “not”.'},
+{t:'y',q:'Make a question: <b>You are from Poland.</b>',a:['are you from poland'],s:'Are you from Poland?',h:'Begin with “Are”.'},
+{t:'y',q:'Make a question: <b>It is a camera.</b>',a:['is it a camera'],s:'Is it a camera?',h:'Begin with “Is”.'},
+{t:'y',q:'He is from Germany. He is ___.',a:['german'],s:'German',h:'Starts with G. Ends with -an.'},
+{t:'y',q:'She is from Switzerland. She is ___.',a:['swiss'],s:'Swiss',h:'Starts with S. It is a short word!'},
+{t:'y',q:'I am from Ukraine. I am ___.',a:['ukrainian'],s:'Ukrainian',h:'Starts with U. Ends with -ian.'},
+{t:'y',q:'He is from the USA. He is ___.',a:['american'],s:'American',h:'Starts with A. Ends with -an.'}]},
+{n:"Classroom language",e:"🎒",d:"Objects, actions and who speaks",tip:"<b>Teacher:</b> Look at my screen. Repeat after me. Work in pairs.<br><b>Student:</b> Can you help me? Can you repeat? How do you spell it?",
+q:[
+{t:'c',q:'🎤 What is it?',o:['It is a microphone','It is a camera','It is a screen'],a:'It is a microphone',h:'You speak into it.'},
+{t:'c',q:'📖 What is it?',o:['It is a notebook','It is a dictionary','It is a laptop'],a:'It is a dictionary',h:'You use it to find new words.'},
+{t:'c',q:'📷 What is it?',o:['It is a camera','It is a whiteboard','It is a piece of paper'],a:'It is a camera',h:'People see you with it.'},
+{t:'c',q:'📄 What is it?',o:['It is a laptop','It is a piece of paper','It is a microphone'],a:'It is a piece of paper',h:'You write on it. It is not a notebook.'},
+{t:'c',q:'Teacher: “I can’t see you. Please ___ your camera.”',o:['turn on','turn off','listen'],a:'turn on',h:'You want to see the student. The camera must work.'},
+{t:'c',q:'Teacher: “There is noise! Please ___ your microphone.”',o:['turn on','turn off','read'],a:'turn off',h:'You want silence.'},
+{t:'c',q:'Teacher: “___ my screen, please.”',o:['Look at','Listen','Read'],a:'Look at',h:'You use your eyes.'},
+{t:'c',q:'Who says: “Repeat after me”?',o:['Teacher','Student'],a:'Teacher',h:'The person who gives instructions.'},
+{t:'c',q:'Who says: “Can you help me?”',o:['Teacher','Student'],a:'Student',h:'The person who needs help.'},
+{t:'c',q:'Who says: “How do you spell it?”',o:['Teacher','Student'],a:'Student',h:'The person who is learning.'},
+{t:'c',q:'Who says: “Work in pairs”?',o:['Teacher','Student'],a:'Teacher',h:'It is an instruction for the class.'}]}
+];
+const $=s=>document.querySelector(s),A=$('#app'),best={};
+const D={"noise":"шум","silence":"тиша","microphone":"мікрофон","camera":"камера","screen":"екран","laptop":"ноутбук","whiteboard":"дошка","notebook":"зошит","dictionary":"словник","piece of paper":"аркуш паперу","turn on":"увімкнути","turn off":"вимкнути","look at":"дивитися на","listen":"слухати","read":"читати","watch":"дивитися (відео)","repeat":"повторити","spell":"писати по буквах","pairs":"пари","groups":"групи","help":"допомагати","negative":"заперечення","question":"питання","positive":"ствердження","verb":"дієслово","sentence":"речення","task":"завдання","capital letter":"велика літера","speak":"говорити","eyes":"очі","write":"писати","word":"слово","order":"порядок","teacher":"вчитель","student":"учень / учениця","look at my screen":"Дивіться на мій екран","repeat after me":"Повторюйте за мною","work in pairs":"Працюйте в парах","work in groups":"Працюйте в групах","can you help me":"Ви можете мені допомогти?","can you repeat":"Ви можете повторити?","how do you spell it":"Як це пишеться?","sorry, i don’t know":"Вибачте, я не знаю"};
+const RX=new RegExp('\\b('+Object.keys(D).sort((a,b)=>b.length-a.length).join('|')+')\\b','gi');
+const T=h=>h.split(/(<[^>]+>)/).map((p,i)=>i%2?p:p.replace(RX,m=>`<span class="w" data-u="${D[m.toLowerCase()]}">${m}</span>`)).join('');
+const U={'I ___ Ukrainian.':'Я ___ українець/українка.','She ___ from Japan.':'Вона ___ з Японії.','You ___ a student.':'Ти ___ учень/учениця.','He ___ British.':'Він ___ британець.','It ___ a laptop.':'Це ___ ноутбук.','I ___ not from Spain.':'Я ___ не з Іспанії.','___ you from Italy?':'___ ти з Італії?','___ he Polish?':'___ він поляк?','She ___ not Chinese.':'Вона ___ не китаянка.','It ___ not a dictionary.':'Це ___ не словник.',
+'She is from France.':'Вона з Франції.','He is not Turkish.':'Він не турок.','Are you American?':'Ти американець?','I am not Swiss.':'Я не швейцарець.','Is it a notebook?':'Це зошит?','You are Brazilian.':'Ти бразилієць.','Is she German?':'Вона німкеня?','It is not a whiteboard.':'Це не дошка.',
+'Make it negative: <b>She is Polish.</b>':'Зроби заперечення: Вона полька.','Make it negative: <b>I am Japanese.</b>':'Зроби заперечення: Я японець.','Make a question: <b>You are from Poland.</b>':'Зроби питання: Ти з Польщі.','Make a question: <b>It is a camera.</b>':'Зроби питання: Це камера.','He is from Germany. He is ___.':'Він із Німеччини. Він ___.','She is from Switzerland. She is ___.':'Вона зі Швейцарії. Вона ___.','I am from Ukraine. I am ___.':'Я з України. Я ___.','He is from the USA. He is ___.':'Він зі США. Він ___.',
+'🎤 What is it?':'Що це?','📖 What is it?':'Що це?','📷 What is it?':'Що це?','📄 What is it?':'Що це?','Teacher: “I can’t see you. Please ___ your camera.”':'Вчитель: «Я тебе не бачу. Будь ласка, ___ камеру.»','Teacher: “There is noise! Please ___ your microphone.”':'Вчитель: «Шумно! Будь ласка, ___ мікрофон.»','Teacher: “___ my screen, please.”':'Вчитель: «___ на мій екран, будь ласка.»','Who says: “Repeat after me”?':'Хто каже: «Повторюйте за мною»?','Who says: “Can you help me?”':'Хто каже: «Ви можете мені допомогти?»','Who says: “How do you spell it?”':'Хто каже: «Як це пишеться?»','Who says: “Work in pairs”?':'Хто каже: «Працюйте в парах»?'};
+const tr=k=>U[k]?`<span class="tr">🇺🇦 ${U[k]}</span>`:'';
+const INS={c:'Choose the correct answer<span class="ua">Обери правильну відповідь</span>',o:'Make a sentence: tap the words<span class="ua">Склади речення: натискай на слова</span>',y:'Type the answer<span class="ua">Впиши відповідь</span>',yn:'Make it negative (add “not”)<span class="ua">Зроби заперечення (додай “not”)</span>',yq:'Make a question (verb first)<span class="ua">Зроби питання (дієслово на першому місці)</span>',m:'Tap a country, then its nationality<span class="ua">Натисни країну, потім її національність</span>'};
+const UN=['Країни та національності','am / is / are','Склади речення','Напиши','Мова класу'],UD=['З’єднай країну з національністю','Обери правильне дієслово','Натискай на слова в правильному порядку','Впиши відповідь','Предмети, дії та хто говорить'];
+const UT=['Вона з Франції. Вона француженка. Багато національностей закінчуються на -ish, -an, -ese; деякі особливі (Swiss, French).','I — am; You — are; He/She/It — is.','+ ствердження; − заперечення (додай not); ? питання (дієслово на початку).','Заперечення: not після am/is/are. Питання: am/is/are на початок. Можна писати isn’t / aren’t.','Вчитель: Дивіться на мій екран. Повторюйте за мною. Працюйте в парах / групах. Учень: Ви можете мені допомогти? Ви можете повторити? Як це пишеться?'];
+const tip=document.createElement('div');tip.id='tip';document.body.appendChild(tip);
+document.addEventListener('click',e=>{const w=e.target.closest('.w');if(!w){tip.style.display='none';return}tip.innerHTML=w.textContent+' → <b>'+w.dataset.u+'</b>';tip.style.display='block';say(w.textContent);clearTimeout(tip.t);tip.t=setTimeout(()=>tip.style.display='none',4500)});
+const tg=()=>document.querySelector('.card.k').classList.toggle('show');
+let cur,qi,q,tries,hinted,shown,done,pts,sel,matched,pool,ans,w;
+const sh=a=>{a=[...a];for(let i=a.length-1;i>0;i--){let j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>s.toLowerCase().replace(/[’‘]/g,"'").replace(/\b(is|are)n't\b/g,"$1 not").replace(/\bi'm\b/g,"i am").replace(/\b(he|she|it)'s\b/g,"$1 is").replace(/\byou're\b/g,"you are").replace(/[.?!,]/g,"").replace(/\s+/g," ").trim();
+function say(t){try{const u=new SpeechSynthesisUtterance(t);u.lang='en-GB';u.rate=.85;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+function home(){
+ let tot=0,max=0;ST.forEach((s,i)=>{max+=2*s.q.length;tot+=best[i]||0});
+ A.innerHTML=`<h1>🎓 English Homework Game</h1><p>Verb <b>to be</b> (I, you, he, she, it) · Countries · Classroom language</p>
+ <div class="card"><b>Total score: ${tot} / ${max} ⭐</b><div class="bar"><i style="width:${tot/max*100}%"></i></div><small>2 ⭐ = correct at once · 1 ⭐ = after a hint or a mistake · 0 ⭐ = answer shown<br>🇺🇦 2⭐ — одразу правильно · 1⭐ — після підказки чи помилки · 0⭐ — відповідь показано</small></div>`+
+ ST.map((s,i)=>`<button class="stage" onclick="start(${i})"><span class="e">${s.e}</span><span><b>Level ${i+1}: ${s.n}</b><small>${s.d}<br>🇺🇦 ${UN[i]}: ${UD[i]}<br>${best[i]!=null?best[i]+' / '+2*s.q.length+' ⭐':s.q.length+' tasks'}</small></span></button>`).join('');
+}
+function start(i){cur=i;qi=0;pts=0;next()}
+function next(){q=ST[cur].q[qi];tries=0;hinted=false;shown=false;done=false;sel=null;matched=new Set();
+ if(q.t=='o'){w=q.s.split(' ');pool=sh(w.map((_,i)=>i));if(pool.join()==w.map((_,i)=>i).join())pool.reverse();ans=[]}
+ if(q.t=='m'){q.r=sh(q.p.map((_,i)=>i))}
+ draw()}
+function draw(){
+ const S=ST[cur],n=S.q.length;let body='';
+ if(q.t=='c')body=`<div class="ins">${INS.c}</div><div class="q">${T(q.q)}${tr(q.q)}</div><div class="opts">${sh0(q).map((o,i)=>`<button data-o="${o}" onclick="pick(this)">${o}</button>`).join('')}</div>`;
+ if(q.t=='o')body=`<div class="ins">${INS.o}</div><div class="q"><small>(${q.k})</small>${tr(q.s)}</div><div class="zone" id="ans"></div><div class="zone" id="pool" style="border-style:solid"></div>`;
+ if(q.t=='y')body=`<div class="ins">${/negative/.test(q.q)?INS.yn:/question/.test(q.q)?INS.yq:INS.y}</div><div class="q">${T(q.q)}${tr(q.q)}</div><input type="text" id="inp" autocomplete="off" autocapitalize="off" placeholder="Type here… / Пиши тут…" onkeydown="if(event.key=='Enter')chk()">`;
+ if(q.t=='m')body=`<div class="ins">${INS.m}</div><div class="cols"><div>${q.p.map((p,i)=>`<button id="L${i}" onclick="ml(${i})">${p[2]} ${p[0]}</button>`).join('')}</div><div>${q.r.map(i=>`<button id="R${i}" onclick="mr(${i})">${q.p[i][1]}</button>`).join('')}</div></div>`;
+ const check=(q.t=='o'||q.t=='y')?`<button class="prim" id="chk" onclick="chk()">Check ✔<span class="ua">Перевірити</span></button>`:'';
+ A.innerHTML=`<div class="top"><button onclick="home()">← Menu<span class="ua">Меню</span></button><b>Level / Рівень ${cur+1} · ${qi+1}/${n}</b></div><div class="bar"><i style="width:${qi/n*100}%"></i></div>
+ <details><summary>📘 Remember / Пам’ятай</summary><div class="card">${T(S.tip)}<span class="ua" style="margin-top:8px">🇺🇦 ${UT[cur]}</span></div></details>
+ <div class="card k">${body}<div class="tools">${check}<button onclick="hint()">💡 Hint<span class="ua">Підказка</span></button><button onclick="showA()">👀 Show answer<span class="ua">Показати відповідь</span></button>${q.t!='m'?'<button onclick="tg()">🇺🇦 Translate<span class="ua">Переклад</span></button>':''}</div><div class="fb" id="fb"></div><div class="tools" id="nx"></div></div>`;
+ if(q.t=='o')zones();
+}
+function sh0(q){if(!q.so)q.so=sh(q.o);return q.so}
+function fb(t,c){const f=$('#fb');f.className='fb '+c;f.innerHTML=T(t)}
+function hint(){if(done)return;hinted=true;let h=q.h;if(q.t=='m'){const l=[...q.p.keys()].filter(i=>!matched.has(i));const p=q.p[l[0]];h=`Try <b>${p[0]}</b>: the nationality starts with <b>${p[1][0]}</b> and has ${p[1].length} letters.`}fb('💡 '+h,'h')}
+function finish(good){done=true;const p=shown?0:(tries||hinted)?1:2;pts+=p;const e=p==2?'⭐⭐':p==1?'⭐':'';
+ fb((good||'')+(good?' ':'')+(shown?'<span class="ua">Подивись і запам’ятай 👀</span>':'You got '+e+'<span class="ua">Ти отримав(ла) '+e+'</span>'),'g');
+ const last=qi==ST[cur].q.length-1;$('#nx').innerHTML=`<button class="prim" onclick="${last?'end()':'qi++;next()'}">${last?'Finish 🏁 <span class="ua">Завершити</span>':'Next → <span class="ua">Далі</span>'}</button>`;if(q.t=='o'||q.t=='y')$('#nx').innerHTML+=`<button onclick="say('${(q.s||'').replace(/'/g,'’')}')">🔊 Listen</button>`}
+function pick(b){if(done||b.disabled)return;if(b.dataset.o==q.a){b.classList.add('ok');document.querySelectorAll('.opts button').forEach(x=>x.disabled=true);finish('✅ Correct!<span class="ua">Правильно!</span>')}else{tries++;b.classList.add('no','shake');b.disabled=true;fb('❌ Not this one. Try again or tap 💡 Hint.<span class="ua">Не те. Спробуй ще або натисни «Підказка».</span>','r')}}
+function zones(){const a=$('#ans'),p=$('#pool');a.innerHTML=ans.map(i=>`<button onclick="mv(${i},0)">${w[i]}</button>`).join('');p.innerHTML=pool.map(i=>`<button onclick="mv(${i},1)">${w[i]}</button>`).join('')}
+function mv(i,toAns){if(done)return;if(toAns){pool=pool.filter(x=>x!=i);ans.push(i)}else{ans=ans.filter(x=>x!=i);pool.push(i)}zones()}
+function chk(){if(done)return;
+ if(q.t=='o'){if(!ans.length)return fb('Tap the words first 👆<span class="ua">Спочатку натисни на слова.</span>','h');if(ans.map(i=>w[i]).join(' ')==q.s){$('#ans').classList.add('ok');finish('✅ '+q.s)}else{tries++;$('#ans').classList.add('shake');setTimeout(()=>$('#ans')&&$('#ans').classList.remove('shake'),400);fb('❌ Not yet. Check the order, or tap 💡 Hint.<span class="ua">Ще ні. Перевір порядок слів або натисни «Підказка».</span>','r')}}
+ if(q.t=='y'){const v=$('#inp');if(norm(v.value)=='')return;if(q.a.includes(norm(v.value))){v.classList.add('ok');v.disabled=true;finish('✅ '+q.s)}else{tries++;v.classList.add('shake');setTimeout(()=>v.classList.remove('shake'),400);fb('❌ Not yet. Read the task again or tap 💡 Hint.<span class="ua">Ще ні. Прочитай завдання ще раз або натисни «Підказка».</span>','r')}}}
+function showA(){if(done)return;shown=true;
+ if(q.t=='c'){document.querySelectorAll('.opts button').forEach(b=>{b.disabled=true;if(b.dataset.o==q.a)b.classList.add('ok')});finish('👀 Answer: <b>'+q.a+'</b>')}
+ if(q.t=='o'){ans=[];pool=[];w=q.s.split(' ');ans=w.map((_,i)=>i);zones();$('#ans').classList.add('ok');finish('👀 Answer: <b>'+q.s+'</b>')}
+ if(q.t=='y'){const v=$('#inp');v.value=q.s;v.disabled=true;v.classList.add('ok');finish('👀 Answer: <b>'+q.s+'</b>')}
+ if(q.t=='m'){q.p.forEach((p,i)=>{$('#L'+i).classList.add('ok');$('#R'+i).classList.add('ok');$('#L'+i).disabled=$('#R'+i).disabled=true});finish('👀 Now study the pairs!')}}
+function ml(i){if(done||matched.has(i))return;document.querySelectorAll('[id^=L]').forEach(b=>b.classList.remove('sel'));sel=i;$('#L'+i).classList.add('sel');say(q.p[i][0].replace('The ',''))}
+function mr(j){if(done||matched.has(j))return;if(sel==null)return fb('Tap a country first 👈<span class="ua">Спочатку натисни країну.</span>','h');
+ if(sel==j){matched.add(j);['L','R'].forEach(x=>{const b=$('#'+x+j);b.classList.remove('sel');b.classList.add('ok');b.disabled=true});say(q.p[j][1]);sel=null;fb('✅ '+q.p[j][0]+' → '+q.p[j][1],'g');if(matched.size==q.p.length)finish('🎉 All matched!')}
+ else{tries++;const b=$('#R'+j);b.classList.add('no','shake');setTimeout(()=>b.classList.remove('no','shake'),500);fb('❌ Not a match. Try again or tap 💡 Hint.<span class="ua">Не пара. Спробуй ще або натисни «Підказка».</span>','r')}}
+function end(){const S=ST[cur],max=2*S.q.length;best[cur]=Math.max(best[cur]||0,pts);const r=pts/max;
+ A.innerHTML=`<div class="card"><div class="big">${r>.8?'🏆':r>.5?'🎉':'💪'}</div><h2 style="text-align:center">Level ${cur+1} finished!</h2><p style="text-align:center;font-size:1.4rem"><b>${pts} / ${max} ⭐</b></p><p style="text-align:center">${r>.8?'Excellent work!':r>.5?'Good job! Try again for more stars.':'Nice try! Use the hints and play again.'}</p>
+ <div class="tools" style="justify-content:center"><button onclick="start(${cur})">🔁 Play again <span class="ua">Ще раз</span></button>${cur<ST.length-1?`<button class="prim" onclick="start(${cur+1})">Next level → <span class="ua">Наступний рівень</span></button>`:''}<button onclick="home()">Menu</button></div></div>`}
+home();
+</script>
+</body>
+</html>
